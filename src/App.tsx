@@ -1,4 +1,4 @@
-
+import Auth from './Auth'
 import { useState } from 'react'
 import {
   BookOpen,
@@ -34,6 +34,7 @@ const backgrounds = [
 ]
 
 function App() {
+  const [showAuth, setShowAuth] = useState(false)
   const [posts, setPosts] = useState<Post[]>(initialPosts)
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('latest')
@@ -90,6 +91,11 @@ function App() {
 
   return (
     <div className="site">
+            {showAuth && (
+        <div className="auth-overlay">
+          <Auth onClose={() => setShowAuth(false)} />
+        </div>
+      )}
       <header className="header">
         <a className="logo" href="#" onClick={() => {
           setSelectedPost(null)
@@ -108,9 +114,12 @@ function App() {
           <button onClick={() => alert('책장 기능은 다음 단계에서 연결할 예정입니다.')}>
             내 책장
           </button>
-          <button onClick={() => alert('로그인 기능은 다음 단계에서 연결할 예정입니다.')}>
-            로그인
-          </button>
+          <button onClick={() => {
+  setShowAuth(true)
+  setMobileMenu(false)
+}}>
+  로그인
+</button>
         </nav>
 
         <button
