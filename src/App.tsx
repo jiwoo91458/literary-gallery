@@ -4,8 +4,6 @@ import {
   BookOpen,
   Search,
   PenLine,
-  Bookmark,
-  UserRound,
   ChevronDown,
   Menu,
   X,
