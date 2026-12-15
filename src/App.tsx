@@ -1,0 +1,320 @@
+
+import { useState } from 'react'
+import {
+  BookOpen,
+  Search,
+  PenLine,
+  Bookmark,
+  UserRound,
+  ChevronDown,
+  Menu,
+  X,
+} from 'lucide-react'
+
+type Post = {
+  id: number
+  title: string
+  author: string
+  genre: string
+  type: string
+  date: string
+  body: string
+  background: string
+}
+
+const initialPosts: Post[] = []
+
+const backgrounds = [
+  '#ffffff',
+  '#f5eee5',
+  '#f0eee7',
+  '#e9eee9',
+  '#eeeaf0',
+  '#f3e9e5',
+  '#e9edf1',
+  '#f3f0df',
+]
+
+function App() {
+  const [posts, setPosts] = useState<Post[]>(initialPosts)
+  const [search, setSearch] = useState('')
+  const [sort, setSort] = useState('latest')
+  const [selectedGenre, setSelectedGenre] = useState('전체')
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null)
+  const [writing, setWriting] = useState(false)
+  const [mobileMenu, setMobileMenu] = useState(false)
+
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [genre, setGenre] = useState('시')
+  const [workType, setWorkType] = useState('창작')
+  const [background, setBackground] = useState(backgrounds[0])
+
+  const genres = ['전체', '시', '소설', '수필', '기타']
+
+  const filteredPosts = posts
+    .filter((post) => {
+      const matchesSearch =
+        post.title.toLowerCase().includes(search.toLowerCase()) ||
+        post.author.toLowerCase().includes(search.toLowerCase())
+
+      const matchesGenre =
+        selectedGenre === '전체' || post.genre === selectedGenre
+
+      return matchesSearch && matchesGenre
+    })
+    .sort((a, b) =>
+      sort === 'latest' ? b.id - a.id : a.id - b.id,
+    )
+
+  function addPost() {
+    if (!title.trim() || !body.trim()) {
+      alert('제목과 본문을 모두 입력해 주세요.')
+      return
+    }
+
+    const newPost: Post = {
+      id: Date.now(),
+      title: title.trim(),
+      author: '방문자',
+      genre,
+      type: workType,
+      date: new Date().toLocaleDateString('ko-KR'),
+      body,
+      background,
+    }
+
+    setPosts((current) => [newPost, ...current])
+    setTitle('')
+    setBody('')
+    setWriting(false)
+  }
+
+  return (
+    <div className="site">
+      <header className="header">
+        <a className="logo" href="#" onClick={() => {
+          setSelectedPost(null)
+          setWriting(false)
+        }}>
+          <BookOpen size={23} strokeWidth={1.5} />
+          <span>문학 전시관</span>
+        </a>
+
+        <nav className={mobileMenu ? 'nav open' : 'nav'}>
+          <button onClick={() => {
+            setSelectedPost(null)
+            setWriting(false)
+            setMobileMenu(false)
+          }}>전시관</button>
+          <button onClick={() => alert('책장 기능은 다음 단계에서 연결할 예정입니다.')}>
+            내 책장
+          </button>
+          <button onClick={() => alert('로그인 기능은 다음 단계에서 연결할 예정입니다.')}>
+            로그인
+          </button>
+        </nav>
+
+        <button
+          className="mobile-toggle"
+          onClick={() => setMobileMenu(!mobileMenu)}
+          aria-label="메뉴 열기"
+        >
+          {mobileMenu ? <X /> : <Menu />}
+        </button>
+      </header>
+
+      <main>
+        <section className="hero">
+          <p className="eyebrow">A SMALL LITERARY GALLERY</p>
+          <h1>
+            문장으로 남긴 마음,
+            <br />
+            <em>이곳에 전시합니다.</em>
+          </h1>
+          <p className="hero-description">
+            누군가의 문장을 읽고, 나의 이야기를 나누는 작은 공간.
+            <br />
+            천천히 머물다 가세요.
+          </p>
+          <button className="write-button" onClick={() => {
+            setSelectedPost(null)
+            setWriting(true)
+          }}>
+            <PenLine size={16} />
+            나의 작품 전시하기
+          </button>
+        </section>
+
+        <section className="gallery">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">THE COLLECTION</p>
+              <h2>작품 둘러보기</h2>
+            </div>
+            <span className="post-count">{posts.length}개의 작품</span>
+          </div>
+
+          <div className="toolbar">
+            <div className="search-box">
+              <Search size={17} />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="작품 제목 또는 작가 검색"
+              />
+            </div>
+
+            <label className="sort-select">
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+              >
+                <option value="latest">최신순</option>
+                <option value="oldest">오래된 순</option>
+              </select>
+              <ChevronDown size={15} />
+            </label>
+          </div>
+
+          <div className="genre-list">
+            {genres.map((item) => (
+              <button
+                key={item}
+                className={selectedGenre === item ? 'genre active' : 'genre'}
+                onClick={() => setSelectedGenre(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          {selectedPost ? (
+            <article className="detail" style={{ background: selectedPost.background }}>
+              <button className="back-button" onClick={() => setSelectedPost(null)}>
+                ← 목록으로
+              </button>
+              <p className="detail-meta">
+                {selectedPost.genre} · {selectedPost.type} · {selectedPost.date}
+              </p>
+              <h2>{selectedPost.title}</h2>
+              <p className="detail-author">by {selectedPost.author}</p>
+              <div className="detail-body">{selectedPost.body}</div>
+            </article>
+          ) : writing ? (
+            <section className="composer">
+              <div className="composer-heading">
+                <h3>새로운 작품</h3>
+                <button className="icon-button" onClick={() => setWriting(false)}>
+                  <X size={19} />
+                </button>
+              </div>
+
+              <input
+                className="title-input"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="작품의 제목을 입력하세요"
+                maxLength={100}
+              />
+
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                placeholder="당신의 문장을 이곳에 남겨 주세요."
+                rows={12}
+              />
+
+              <div className="form-row">
+                <label>
+                  작품 종류
+                  <select value={genre} onChange={(event) => setGenre(event.target.value)}>
+                    <option>시</option>
+                    <option>소설</option>
+                    <option>수필</option>
+                    <option>기타</option>
+                  </select>
+                </label>
+                <label>
+                  출처
+                  <select value={workType} onChange={(event) => setWorkType(event.target.value)}>
+                    <option>창작</option>
+                    <option>AI</option>
+                    <option>기존 작품</option>
+                  </select>
+                </label>
+              </div>
+
+              <p className="color-label">작품 배경색</p>
+              <div className="color-list">
+                {backgrounds.map((color) => (
+                  <button
+                    key={color}
+                    className={background === color ? 'color-dot chosen' : 'color-dot'}
+                    style={{ background: color }}
+                    onClick={() => setBackground(color)}
+                    aria-label={`배경색 ${color}`}
+                  />
+                ))}
+              </div>
+
+              <div className="composer-actions">
+                <button className="cancel-button" onClick={() => setWriting(false)}>
+                  취소
+                </button>
+                <button className="write-button" onClick={addPost}>
+                  작품 등록
+                </button>
+              </div>
+              <p className="notice">
+                현재 작성한 작품은 이 화면 안에서만 임시로 표시됩니다.
+                실제 저장 기능은 Supabase 연결 후 작동합니다.
+              </p>
+            </section>
+          ) : filteredPosts.length > 0 ? (
+            <div className="post-grid">
+              {filteredPosts.map((post) => (
+                <button
+                  className="post-card"
+                  key={post.id}
+                  style={{ background: post.background }}
+                  onClick={() => setSelectedPost(post)}
+                >
+                  <span className="card-category">{post.genre}</span>
+                  <h3>{post.title}</h3>
+                  <p className="card-excerpt">
+                    {post.body.slice(0, 85)}
+                    {post.body.length > 85 ? '…' : ''}
+                  </p>
+                  <div className="card-footer">
+                    <span>{post.author}</span>
+                    <span>{post.date}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <BookOpen size={30} strokeWidth={1.2} />
+              <h3>아직 전시된 작품이 없습니다.</h3>
+              <p>
+                이곳에 처음으로 당신의 문장을 전시해 보세요.
+              </p>
+              <button className="text-button" onClick={() => setWriting(true)}>
+                첫 작품 작성하기 →
+              </button>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className="footer">
+        <BookOpen size={17} strokeWidth={1.4} />
+        <p>문학 전시관 · 문장과 마음이 머무는 곳</p>
+        <span>© Literary Gallery</span>
+      </footer>
+    </div>
+  )
+}
+
+export default App
