@@ -468,7 +468,10 @@ useEffect(() => {
                   className="post-card"
                   key={post.id}
                   style={{ background: post.background }}
-                  onClick={() => setSelectedPost(post)}
+                  onClick={() => {
+  setShowBookshelf(false)
+  setSelectedPost(post)
+}}
                 >
                   <span className="card-category">{post.genre}</span>
                   <h3>{post.title}</h3>
