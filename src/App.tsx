@@ -65,6 +65,48 @@ useEffect(() => {
   const [genre, setGenre] = useState('시')
   const [workType, setWorkType] = useState('창작')
   const [background, setBackground] = useState(backgrounds[0])
+  useEffect(() => {
+  const loadPosts = async () => {
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id, author_id, title, body, background_color, genres, work_types, created_at')
+      .eq('visibility', 'public')
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('작품 불러오기 실패:', error)
+      return
+    }
+
+    const authorIds = [...new Set((data ?? []).map((post) => post.author_id))]
+    let profilesById: Record<string, string> = {}
+
+    if (authorIds.length > 0) {
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, nickname')
+        .in('id', authorIds)
+
+      profiles?.forEach((profile) => {
+        profilesById[profile.id] = profile.nickname
+      })
+    }
+
+    setPosts((data ?? []).map((post, index) => ({
+      id: new Date(post.created_at).getTime() + index,
+      dbId: post.id,
+      title: post.title,
+      author: profilesById[post.author_id] || '작가',
+      genre: post.genres?.[0] || '기타',
+      type: post.work_types?.[0] || '창작',
+      date: new Date(post.created_at).toLocaleDateString('ko-KR'),
+      body: post.body,
+      background: post.background_color || backgrounds[0],
+    })))
+  }
+
+  loadPosts()
+}, [])
 
   const genres = ['전체', '시', '소설', '수필', '기타']
 
