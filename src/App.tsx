@@ -12,6 +12,7 @@ import { supabase } from './supabase'
 
 type Post = {
   id: number
+  dbId?: string
   title: string
   author: string
   genre: string
