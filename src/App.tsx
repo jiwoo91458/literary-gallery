@@ -60,7 +60,6 @@ useEffect(() => {
   const [writing, setWriting] = useState(false)
   const [showBookshelf, setShowBookshelf] = useState(false)
   const [bookshelfPosts, setBookshelfPosts] = useState<Post[]>([])
-const [bookshelfTab, setBookshelfTab] = useState('내 작품')
   useEffect(() => {
   const loadBookshelf = async () => {
     if (!user) {
