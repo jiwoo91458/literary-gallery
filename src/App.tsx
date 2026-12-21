@@ -59,6 +59,8 @@ useEffect(() => {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null)
   const [writing, setWriting] = useState(false)
   const [showBookshelf, setShowBookshelf] = useState(false)
+  const [bookshelfPosts, setBookshelfPosts] = useState<Post[]>([])
+const [bookshelfTab, setBookshelfTab] = useState('내 작품')
   const [mobileMenu, setMobileMenu] = useState(false)
 
   const [title, setTitle] = useState('')
