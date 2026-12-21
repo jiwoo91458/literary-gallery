@@ -58,6 +58,7 @@ useEffect(() => {
   const [selectedGenre, setSelectedGenre] = useState('전체')
   const [selectedPost, setSelectedPost] = useState<Post | null>(null)
   const [writing, setWriting] = useState(false)
+  const [showBookshelf, setShowBookshelf] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
 
   const [title, setTitle] = useState('')
@@ -209,9 +210,14 @@ useEffect(() => {
             setWriting(false)
             setMobileMenu(false)
           }}>전시관</button>
-          <button onClick={() => alert('책장 기능은 다음 단계에서 연결할 예정입니다.')}>
-            내 책장
-          </button>
+          <button onClick={() => {
+  setShowBookshelf(true)
+  setSelectedPost(null)
+  setWriting(false)
+  setMobileMenu(false)
+}}>
+  내 책장
+</button>
           <button onClick={async () => {
   if (user) {
     await supabase.auth.signOut()
