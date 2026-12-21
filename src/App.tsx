@@ -61,6 +61,39 @@ useEffect(() => {
   const [showBookshelf, setShowBookshelf] = useState(false)
   const [bookshelfPosts, setBookshelfPosts] = useState<Post[]>([])
 const [bookshelfTab, setBookshelfTab] = useState('내 작품')
+  useEffect(() => {
+  const loadBookshelf = async () => {
+    if (!user) {
+      setBookshelfPosts([])
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id, title, body, background_color, genres, work_types, created_at')
+      .eq('author_id', user.id)
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('내 작품 불러오기 실패:', error)
+      return
+    }
+
+    setBookshelfPosts((data ?? []).map((post, index) => ({
+      id: new Date(post.created_at).getTime() + index,
+      dbId: post.id,
+      title: post.title,
+      author: user.email || '나',
+      genre: post.genres?.[0] || '기타',
+      type: post.work_types?.[0] || '창작',
+      date: new Date(post.created_at).toLocaleDateString('ko-KR'),
+      body: post.body,
+      background: post.background_color || backgrounds[0],
+    })))
+  }
+
+  loadBookshelf()
+}, [user, showBookshelf])
   const [mobileMenu, setMobileMenu] = useState(false)
 
   const [title, setTitle] = useState('')
