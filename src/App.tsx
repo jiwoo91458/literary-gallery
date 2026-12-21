@@ -206,10 +206,11 @@ useEffect(() => {
 
         <nav className={mobileMenu ? 'nav open' : 'nav'}>
           <button onClick={() => {
-            setSelectedPost(null)
-            setWriting(false)
-            setMobileMenu(false)
-          }}>전시관</button>
+  setShowBookshelf(false)
+  setSelectedPost(null)
+  setWriting(false)
+  setMobileMenu(false)
+}}>전시관</button>
           <button onClick={() => {
   setShowBookshelf(true)
   setSelectedPost(null)
