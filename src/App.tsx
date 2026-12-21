@@ -82,28 +82,62 @@ useEffect(() => {
       sort === 'latest' ? b.id - a.id : a.id - b.id,
     )
 
-  function addPost() {
-    if (!title.trim() || !body.trim()) {
-      alert('제목과 본문을 모두 입력해 주세요.')
-      return
-    }
-
-    const newPost: Post = {
-      id: Date.now(),
-      title: title.trim(),
-      author: '방문자',
-      genre,
-      type: workType,
-      date: new Date().toLocaleDateString('ko-KR'),
-      body,
-      background,
-    }
-
-    setPosts((current) => [newPost, ...current])
-    setTitle('')
-    setBody('')
-    setWriting(false)
+  async function addPost() {
+  if (!title.trim() || !body.trim()) {
+    alert('제목과 본문을 모두 입력해 주세요.')
+    return
   }
+
+  if (!user) {
+    alert('작품을 등록하려면 먼저 로그인해 주세요.')
+    return
+  }
+
+  if (workType === '기존 작품') {
+    alert('기존 작품의 출처 입력 기능은 다음 단계에서 연결할게요.')
+    return
+  }
+
+  const { data, error } = await supabase
+    .from('posts')
+    .insert({
+      author_id: user.id,
+      title: title.trim(),
+      body: body.trim(),
+      visibility: 'public',
+      background_color: background,
+      genres: [genre],
+      work_types: [workType],
+      source_type: workType === 'AI' ? 'ai' : 'original',
+    })
+    .select('id, created_at')
+    .single()
+
+  if (error) {
+    console.error('작품 저장 실패:', error)
+    alert('작품 저장에 실패했어요: ' + error.message)
+    return
+  }
+
+  const newPost: Post = {
+    id: new Date(data.created_at).getTime(),
+    dbId: data.id,
+    title: title.trim(),
+    author: '작가',
+    genre,
+    type: workType,
+    date: new Date(data.created_at).toLocaleDateString('ko-KR'),
+    body: body.trim(),
+    background,
+  }
+
+  setPosts((current) => [newPost, ...current])
+  setTitle('')
+  setBody('')
+  setWriting(false)
+
+  alert('작품이 성공적으로 등록되었습니다!')
+}
 
   return (
     <div className="site">
