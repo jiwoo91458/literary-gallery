@@ -82,7 +82,7 @@ useEffect(() => {
       id: new Date(post.created_at).getTime() + index,
       dbId: post.id,
       title: post.title,
-      author: user.email || '나',
+      author: '나',
       genre: post.genres?.[0] || '기타',
       type: post.work_types?.[0] || '창작',
       date: new Date(post.created_at).toLocaleDateString('ko-KR'),
