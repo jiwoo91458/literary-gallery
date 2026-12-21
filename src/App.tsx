@@ -1,5 +1,5 @@
 import Auth from './Auth'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   BookOpen,
   Search,
@@ -8,6 +8,7 @@ import {
   Menu,
   X,
 } from 'lucide-react'
+import { supabase } from './supabase'
 
 type Post = {
   id: number
@@ -35,6 +36,21 @@ const backgrounds = [
 
 function App() {
   const [showAuth, setShowAuth] = useState(false)
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
+
+useEffect(() => {
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    setUser(session?.user ?? null)
+  })
+
+  const { data: { subscription } } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setUser(session?.user ?? null)
+    }
+  )
+
+  return () => subscription.unsubscribe()
+}, [])
   const [posts, setPosts] = useState<Post[]>(initialPosts)
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('latest')
@@ -114,11 +130,15 @@ function App() {
           <button onClick={() => alert('책장 기능은 다음 단계에서 연결할 예정입니다.')}>
             내 책장
           </button>
-          <button onClick={() => {
-  setShowAuth(true)
+          <button onClick={async () => {
+  if (user) {
+    await supabase.auth.signOut()
+  } else {
+    setShowAuth(true)
+  }
   setMobileMenu(false)
 }}>
-  로그인
+  {user ? '로그아웃' : '로그인'}
 </button>
         </nav>
 
