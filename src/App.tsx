@@ -162,11 +162,16 @@ useEffect(() => {
     return
   }
 
+    const { data: profile } = await supabase
+  .from('profiles')
+  .select('nickname')
+  .eq('id', user.id)
+  .maybeSingle()
   const newPost: Post = {
     id: new Date(data.created_at).getTime(),
     dbId: data.id,
     title: title.trim(),
-    author: '작가',
+    author: profile?.nickname || '작가',
     genre,
     type: workType,
     date: new Date(data.created_at).toLocaleDateString('ko-KR'),
