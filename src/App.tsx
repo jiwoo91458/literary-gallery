@@ -340,7 +340,47 @@ const [bookshelfTab, setBookshelfTab] = useState('내 작품')
             ))}
           </div>
 
-          {selectedPost ? (
+          {showBookshelf ? (
+  <section className="gallery">
+    <div className="section-heading">
+      <div>
+        <p className="eyebrow">MY BOOKSHELF</p>
+        <h2>내 책장</h2>
+      </div>
+      <span className="post-count">{bookshelfPosts.length}개의 작품</span>
+    </div>
+
+    <div className="post-grid">
+      {bookshelfPosts.length > 0 ? (
+        bookshelfPosts.map((post) => (
+          <button
+            className="post-card"
+            key={post.dbId}
+            style={{ background: post.background }}
+            onClick={() => setSelectedPost(post)}
+          >
+            <span className="card-category">{post.genre}</span>
+            <h3>{post.title}</h3>
+            <p className="card-excerpt">
+              {post.body.slice(0, 85)}
+              {post.body.length > 85 ? '…' : ''}
+            </p>
+            <div className="card-footer">
+              <span>{post.author}</span>
+              <span>{post.date}</span>
+            </div>
+          </button>
+        ))
+      ) : (
+        <div className="empty-state">
+          <BookOpen size={30} strokeWidth={1.2} />
+          <h3>아직 내 작품이 없습니다.</h3>
+          <p>첫 작품을 전시해 보세요.</p>
+        </div>
+      )}
+    </div>
+  </section>
+) : selectedPost ? (
             <article className="detail" style={{ background: selectedPost.background }}>
               <button className="back-button" onClick={() => setSelectedPost(null)}>
                 ← 목록으로
